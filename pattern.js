@@ -24,7 +24,7 @@
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
-    cell = Math.max(10, Math.min(15, Math.round(Math.min(W, H) / 48)));   // small cells: tight gaps between lines
+    cell = Math.max(8, Math.min(12, Math.round(Math.min(W, H) / 60)));   // small cells: tight gaps between lines
 
     const cols = Math.ceil(W / cell) + 1, rows = Math.ceil(H / cell) + 1;
     const occ = new Int32Array(cols * rows);   // 0 = free, n = taken by path n
@@ -42,7 +42,7 @@
     };
 
     paths = [];
-    const tries = cols * rows * 14;   // many attempts, so the maze packs the whole hero
+    const tries = cols * rows * 20;   // many attempts, so the maze packs the whole hero
     for (let t = 0; t < tries; t++) {
       const id = paths.length + 1;
       let x = rint(0, cols - 1), y = rint(0, rows - 1);
@@ -55,7 +55,7 @@
       for (let s = 0; s < turns; s++) {
         const dx = horiz ? (Math.random() < 0.5 ? -1 : 1) : 0;
         const dy = horiz ? 0 : (Math.random() < 0.5 ? -1 : 1);
-        const len = horiz ? rint(3, 12) : rint(2, 5);
+        const len = horiz ? rint(4, 16) : rint(2, 6);
         let n = 0;
         while (n < len && ok(x + dx, y + dy, id)) {
           // don't double back into our own line
@@ -85,7 +85,7 @@
     const b = base.getContext("2d");
     b.setTransform(dpr, 0, 0, dpr, 0, 0);
     b.strokeStyle = LINE;
-    b.lineWidth = 1.6;
+    b.lineWidth = 2.8;
     b.lineCap = "round";
     b.lineJoin = "round";
     b.globalAlpha = LINE_ALPHA;
@@ -157,18 +157,18 @@
       const tail = c.dir > 0 ? c.s - c.trail : c.p.total - c.s + c.trail;
       ctx.shadowBlur = 8;
       ctx.strokeStyle = LINE;
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 6;
       strokeSpan(c.p, Math.min(head, tail), Math.max(head, tail));
       ctx.shadowBlur = 0;
       ctx.strokeStyle = SPARK;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 3.2;
       strokeSpan(c.p, Math.min(head, tail), Math.max(head, tail));
       if (c.s <= c.p.total) {
         const h = at(c.p, head);
         ctx.shadowBlur = 10;
         ctx.fillStyle = SPARK;
         ctx.beginPath();
-        ctx.arc(h.x, h.y, 2.6, 0, Math.PI * 2);
+        ctx.arc(h.x, h.y, 3.6, 0, Math.PI * 2);
         ctx.fill();
       }
     }
