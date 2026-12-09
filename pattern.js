@@ -1,15 +1,16 @@
 "use strict";
 /* Hero background: a maze of short yellow right-angle lines, laid out wide (horizontal),
-   with bright charges running along several lines at once. The logo area is kept clear. */
+   with bright charges running along several lines at once. Kept dim so it reads as a pattern behind the hero. */
 (() => {
   const hero = document.getElementById("hero");
   const canvas = document.getElementById("circuit");
   if (!hero || !canvas || !canvas.getContext) return;
   const ctx = canvas.getContext("2d");
-  const lockup = hero.querySelector(".lockup");
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const LINE = "#ffd60a";
+  const LINE_ALPHA = 0.28;   // the still lines: a faint backdrop
+  const CHARGE_ALPHA = 0.6;  // the moving charges: brighter, but still soft
   const SPARK = "#fff7cc";
 
   let W = 0, H = 0, dpr = 1, cell = 30, paths = [], base = null, charges = [];
@@ -26,17 +27,7 @@
     cell = Math.max(16, Math.min(28, Math.round(Math.min(W, H) / 26)));
 
     const cols = Math.ceil(W / cell) + 1, rows = Math.ceil(H / cell) + 1;
-    const occ = new Int32Array(cols * rows);   // 0 = free, -1 = kept clear, n = taken by path n
-
-    // Keep the logo and wordmark clear of lines.
-    if (lockup) {
-      const lr = lockup.getBoundingClientRect();
-      const pad = cell * 0.3;
-      const x0 = Math.floor((lr.left - hr.left - pad) / cell), x1 = Math.ceil((lr.right - hr.left + pad) / cell);
-      const y0 = Math.floor((lr.top - hr.top - pad) / cell), y1 = Math.ceil((lr.bottom - hr.top + pad) / cell);
-      for (let y = Math.max(0, y0); y <= Math.min(rows - 1, y1); y++)
-        for (let x = Math.max(0, x0); x <= Math.min(cols - 1, x1); x++) occ[y * cols + x] = -1;
-    }
+    const occ = new Int32Array(cols * rows);   // 0 = free, n = taken by path n
 
     // A cell is usable when it and its neighbours are free, or belong to the path being drawn.
     const ok = (x, y, id) => {
@@ -97,7 +88,7 @@
     b.lineWidth = 2;
     b.lineCap = "round";
     b.lineJoin = "round";
-    b.globalAlpha = 0.9;
+    b.globalAlpha = LINE_ALPHA;
     for (const p of paths) {
       b.beginPath();
       b.moveTo(p.pts[0].x, p.pts[0].y);
@@ -155,6 +146,7 @@
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     ctx.shadowColor = LINE;
+    ctx.globalAlpha = CHARGE_ALPHA;
     for (let i = 0; i < charges.length; i++) {
       const c = charges[i];
       if (c.wait > 0) { c.wait -= dt; continue; }
@@ -163,7 +155,7 @@
       // run from either end of the line
       const head = c.dir > 0 ? c.s : c.p.total - c.s;
       const tail = c.dir > 0 ? c.s - c.trail : c.p.total - c.s + c.trail;
-      ctx.shadowBlur = 14;
+      ctx.shadowBlur = 8;
       ctx.strokeStyle = LINE;
       ctx.lineWidth = 4;
       strokeSpan(c.p, Math.min(head, tail), Math.max(head, tail));
@@ -173,14 +165,15 @@
       strokeSpan(c.p, Math.min(head, tail), Math.max(head, tail));
       if (c.s <= c.p.total) {
         const h = at(c.p, head);
-        ctx.shadowBlur = 18;
+        ctx.shadowBlur = 10;
         ctx.fillStyle = SPARK;
         ctx.beginPath();
-        ctx.arc(h.x, h.y, 3.2, 0, Math.PI * 2);
+        ctx.arc(h.x, h.y, 2.6, 0, Math.PI * 2);
         ctx.fill();
       }
     }
     ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
   }
 
   let running = false;
