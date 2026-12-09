@@ -1,4 +1,4 @@
-﻿/* Theme: the orange-red screen and near-black ink of the reference logo.
+/* Theme: the orange-red screen and near-black ink of the reference logo.
    Red #ff4111 is the paper, ink #160805 draws on it. Headings use a bold italic like the reference wordmark. */
 :root{
   --red:#ff4111;
@@ -43,10 +43,10 @@ a{color:inherit}
 
 /* the arrow, in its own band between the hero and the prices */
 /* an empty black gap: the red circle with its black arrow floats in it, the label in red */
-.jump-band{height:var(--band);display:grid;place-items:center;background:#000}
+.jump-band{height:var(--band);display:grid;place-items:center;background:#fff}
 .jump-band .jump{color:var(--red)}
 .jump-band .jump-circle{border-color:var(--red)}
-.jump-band .jump:hover .jump-circle{background:#000;color:var(--red)}
+.jump-band .jump:hover .jump-circle{background:var(--ink);color:var(--red)}
 .jump-band .jump:focus-visible .jump-circle{outline-color:var(--red)}
 .jump{
   display:flex;flex-direction:column;align-items:center;gap:12px;text-decoration:none;color:var(--ink);
@@ -187,3 +187,4 @@ input[type=range]:focus-visible{outline:2px solid var(--fg);outline-offset:4px;b
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 .word--dots{color:transparent}
+.gap-band{height:var(--band);background:#fff}
