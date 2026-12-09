@@ -24,7 +24,7 @@
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
-    cell = Math.max(4, Math.min(6, Math.round(Math.min(W, H) / 150)));   // small cells: tight gaps between lines
+    cell = Math.max(5, Math.min(7, Math.round(Math.min(W, H) / 120)));   // small cells: tight gaps between lines
 
     const cols = Math.ceil(W / cell) + 1, rows = Math.ceil(H / cell) + 1;
     const occ = new Int32Array(cols * rows);   // 0 = free, n = taken by path n
