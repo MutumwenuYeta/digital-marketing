@@ -1,5 +1,5 @@
 "use strict";
-/* Hero background: a maze of short yellow right-angle lines, laid out wide (horizontal),
+/* Hero background: a maze of short white right-angle lines, laid out wide (horizontal),
    with white charges running along several lines at once. */
 (() => {
   const hero = document.getElementById("hero");
@@ -8,8 +8,8 @@
   const ctx = canvas.getContext("2d");
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const LINE = "#ffd60a";
-  const LINE_ALPHA = 0.7;   // the still lines: clearly visible, still behind the logo
+  const LINE = "#ffffff";
+  const LINE_ALPHA = 0.42;  // white lines, see-through so the solid white charges stand out
   const LINE_WIDTH = 4.5;    // thick strokes, like a marker drawing
   const SPARK = "#ffffff";   // the charges run white
 
