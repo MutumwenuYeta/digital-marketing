@@ -27,14 +27,20 @@ a{color:inherit}
   height:var(--bar);background:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;
   padding:0 var(--pad);
 }
+/* plain sentence-case labels in ink: the italic capitals belong to the wordmark alone */
 .topbar-link{
-  font-family:"Philosopher","Inter Tight",serif;font-style:italic;font-weight:700;
-  font-size:14px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;
-  color:var(--red);text-decoration:none;padding:8px 0;
-  text-underline-offset:4px;
+  display:inline-flex;align-items:center;gap:8px;height:36px;
+  font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;
+  color:var(--ink);text-decoration:none;text-underline-offset:4px;
+  transition:background-color 160ms var(--ease),color 160ms var(--ease);
 }
+.topbar-link svg{width:16px;height:16px;flex:none}
 .topbar-link:hover{text-decoration:underline}
-.topbar-link:focus-visible{outline:2px solid var(--red);outline-offset:4px;border-radius:2px}
+.topbar-link:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:8px}
+/* the one action in the bar */
+.topbar-cta{padding:0 16px;border-radius:8px;background:var(--ink);color:#fff}
+.topbar-cta:hover{background:var(--ink-hover);text-decoration:none}
+.topbar-cta:active{transform:scale(.98)}
 .hero{
   position:relative;height:calc(100vh - var(--bar));height:calc(100svh - var(--bar));min-height:440px;overflow:hidden;
   background:var(--red);touch-action:pan-y;display:grid;place-items:center;

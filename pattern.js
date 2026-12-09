@@ -1,6 +1,6 @@
 "use strict";
 /* Hero background: a maze of short yellow right-angle lines, laid out wide (horizontal),
-   with bright charges running along several lines at once. Kept dim so it reads as a pattern behind the hero. */
+   with white charges running along several lines at once. */
 (() => {
   const hero = document.getElementById("hero");
   const canvas = document.getElementById("circuit");
@@ -9,9 +9,9 @@
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const LINE = "#ffd60a";
-  const LINE_ALPHA = 0.28;   // the still lines: a faint backdrop
-  const CHARGE_ALPHA = 0.6;  // the moving charges: brighter, but still soft
-  const SPARK = "#fff7cc";
+  const LINE_ALPHA = 0.7;   // the still lines: clearly visible, still behind the logo
+  const LINE_WIDTH = 4.5;    // thick strokes, like a marker drawing
+  const SPARK = "#ffffff";   // the charges run white
 
   let W = 0, H = 0, dpr = 1, cell = 30, paths = [], base = null, charges = [];
 
@@ -24,7 +24,7 @@
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
-    cell = Math.max(8, Math.min(12, Math.round(Math.min(W, H) / 60)));   // small cells: tight gaps between lines
+    cell = Math.max(11, Math.min(15, Math.round(Math.min(W, H) / 48)));   // small cells: tight gaps between lines
 
     const cols = Math.ceil(W / cell) + 1, rows = Math.ceil(H / cell) + 1;
     const occ = new Int32Array(cols * rows);   // 0 = free, n = taken by path n
@@ -85,7 +85,7 @@
     const b = base.getContext("2d");
     b.setTransform(dpr, 0, 0, dpr, 0, 0);
     b.strokeStyle = LINE;
-    b.lineWidth = 2.8;
+    b.lineWidth = LINE_WIDTH;
     b.lineCap = "round";
     b.lineJoin = "round";
     b.globalAlpha = LINE_ALPHA;
@@ -145,34 +145,23 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.shadowColor = LINE;
-    ctx.globalAlpha = CHARGE_ALPHA;
+    ctx.strokeStyle = SPARK;
+    ctx.lineWidth = LINE_WIDTH;
     for (let i = 0; i < charges.length; i++) {
       const c = charges[i];
       if (c.wait > 0) { c.wait -= dt; continue; }
       c.s += c.speed * dt;
       if (c.s - c.trail > c.p.total) { charges[i] = spawn(); continue; }
-      // run from either end of the line
-      const head = c.dir > 0 ? c.s : c.p.total - c.s;
-      const tail = c.dir > 0 ? c.s - c.trail : c.p.total - c.s + c.trail;
-      ctx.shadowBlur = 8;
-      ctx.strokeStyle = LINE;
-      ctx.lineWidth = 6;
-      strokeSpan(c.p, Math.min(head, tail), Math.max(head, tail));
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = SPARK;
-      ctx.lineWidth = 3.2;
-      strokeSpan(c.p, Math.min(head, tail), Math.max(head, tail));
-      if (c.s <= c.p.total) {
-        const h = at(c.p, head);
-        ctx.shadowBlur = 10;
-        ctx.fillStyle = SPARK;
-        ctx.beginPath();
-        ctx.arc(h.x, h.y, 3.6, 0, Math.PI * 2);
-        ctx.fill();
+      // A white pulse inside the line: solid at the head, fading out along its tail. No glow.
+      const STEPS = 5;
+      for (let k = 0; k < STEPS; k++) {
+        const s1 = c.s - (c.trail * k) / STEPS, s0 = c.s - (c.trail * (k + 1)) / STEPS;
+        // run from either end of the line
+        const a = c.dir > 0 ? s0 : c.p.total - s1, b = c.dir > 0 ? s1 : c.p.total - s0;
+        ctx.globalAlpha = 1 - k / STEPS;
+        strokeSpan(c.p, a, b);
       }
     }
-    ctx.shadowBlur = 0;
     ctx.globalAlpha = 1;
   }
 
