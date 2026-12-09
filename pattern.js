@@ -9,7 +9,7 @@
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const LINE = "#ffffff";
-  const LINE_ALPHA = 0.42;  // white lines, see-through so the solid white charges stand out
+  const LINE_ALPHA = 0.6;  // white lines, see-through so the solid white charges stand out
   const LINE_WIDTH = 4.5;    // thick strokes, like a marker drawing
   const SPARK = "#ffffff";   // the charges run white
 
@@ -24,7 +24,7 @@
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
-    cell = Math.max(11, Math.min(15, Math.round(Math.min(W, H) / 48)));   // small cells: tight gaps between lines
+    cell = Math.max(6, Math.min(8, Math.round(Math.min(W, H) / 90)));   // small cells: tight gaps between lines
 
     const cols = Math.ceil(W / cell) + 1, rows = Math.ceil(H / cell) + 1;
     const occ = new Int32Array(cols * rows);   // 0 = free, n = taken by path n
@@ -42,11 +42,9 @@
     };
 
     paths = [];
-    const tries = cols * rows * 20;   // many attempts, so the maze packs the whole hero
-    for (let t = 0; t < tries; t++) {
+    const tryPath = (x, y) => {
       const id = paths.length + 1;
-      let x = rint(0, cols - 1), y = rint(0, rows - 1);
-      if (!ok(x, y, id)) continue;
+      if (!ok(x, y, id)) return;
       const cells = [[x, y]];
       occ[y * cols + x] = id;
       let horiz = Math.random() < 0.7;              // mostly horizontal runs
@@ -55,7 +53,7 @@
       for (let s = 0; s < turns; s++) {
         const dx = horiz ? (Math.random() < 0.5 ? -1 : 1) : 0;
         const dy = horiz ? 0 : (Math.random() < 0.5 ? -1 : 1);
-        const len = horiz ? rint(4, 16) : rint(2, 6);
+        const len = horiz ? rint(6, 28) : rint(3, 10);
         let n = 0;
         while (n < len && ok(x + dx, y + dy, id)) {
           // don't double back into our own line
@@ -68,16 +66,20 @@
         corners.push([x, y]);
         horiz = !horiz;
       }
-      if (cells.length < 4) {                         // too short: give the cells back
+      if (cells.length < 3) {                         // too short: give the cells back
         for (const [cx, cy] of cells) occ[cy * cols + cx] = 0;
-        continue;
+        return;
       }
       const off = cell / 2;
       const pts = corners.map(([cx, cy]) => ({ x: cx * cell + off, y: cy * cell + off }));
       const lens = [0];
       for (let i = 1; i < pts.length; i++) lens.push(lens[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
       paths.push({ pts, lens, total: lens[lens.length - 1] });
-    }
+    };
+    // Random starts first, for an irregular maze; then a sweep over every cell plugs the gaps left behind.
+    for (let t = 0; t < cols * rows * 6; t++) tryPath(rint(0, cols - 1), rint(0, rows - 1));
+    for (let pass = 0; pass < 3; pass++)
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) tryPath(x, y);
 
     // The still lines, drawn once.
     base = document.createElement("canvas");
@@ -97,7 +99,7 @@
     }
 
     // Several charges at once, each on its own line, starting at different moments.
-    const count = Math.max(10, Math.min(40, Math.round(paths.length / 10)));
+    const count = Math.max(16, Math.min(60, Math.round(paths.length / 12)));
     charges = [];
     for (let i = 0; i < count; i++) charges.push(spawn(rnd(0, 1.2)));
     draw(performance.now());
