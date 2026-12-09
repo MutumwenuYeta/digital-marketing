@@ -1,5 +1,5 @@
 "use strict";
-/* Hero: the rower drawn in small ink dots, the size of a logo mark next to the wordmark.
+/* Hero: the rower logo drawn large in small ink dots, at the centre of the hero.
    Moving the cursor anywhere on the hero pushes the dots; when the cursor stops they settle back home. */
 (() => {
   const hero = document.getElementById("hero");
@@ -33,7 +33,7 @@
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Fit the drawing inside the mark's box, next to the wordmark.
+    // Fit the drawing inside the mark's box.
     const ratio = img.naturalHeight / img.naturalWidth;
     let bw = mr.width, bh = bw * ratio;
     if (bh > mr.height) { bh = mr.height; bw = bh / ratio; }
@@ -66,30 +66,9 @@
         }
       }
     };
-    sample(off.width, off.height, bx, by, bw < 90 ? 1.5 : bw < 150 ? 2 : 2.5,
+    sample(off.width, off.height, bx, by, bw < 90 ? 1.5 : bw < 150 ? 2 : bw < 400 ? 2.5 : 3,
       i => (255 - Math.min(data[i + 1], data[i + 2])) / 255);
 
-    // The wordmark, drawn exactly where the (now invisible) heading sits, stretch included.
-    if (word && base) {
-      const cs = getComputedStyle(word);
-      const size = parseFloat(cs.fontSize);
-      const wr = word.getBoundingClientRect();
-      const left = Math.floor(wr.left - hr.left) - 4, top = Math.floor(wr.top - hr.top) - 4;
-      const tw = Math.ceil(wr.width) + 8, th = Math.ceil(wr.height) + 8;
-      const baseline = base.getBoundingClientRect().top - hr.top;
-      const t = document.createElement("canvas");
-      t.width = Math.max(1, tw); t.height = Math.max(1, th);
-      const g = t.getContext("2d", { willReadFrequently: true });
-      g.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      if ("letterSpacing" in g) g.letterSpacing = cs.letterSpacing;
-      g.fillStyle = "#000";
-      g.translate(wr.left - hr.left - left, baseline - top);
-      g.scale(1, stretch);
-      g.fillText(word.textContent.toUpperCase(), 0, 0);
-      const td = g.getImageData(0, 0, t.width, t.height).data;
-      sample(t.width, t.height, left, top, Math.min(3, Math.max(1.5, size / 30)), i => td[i + 3] / 255);
-      word.classList.add("word--dots");
-    }
     if (still) draw();
   }
 
@@ -131,7 +110,7 @@
   const startLoop = () => { if (!running && !still) { running = true; requestAnimationFrame(loop); } };
   new IntersectionObserver(([e]) => { if (e.isIntersecting) startLoop(); else running = false; }).observe(hero);
 
-  // Track the cursor (or finger) anywhere on the hero, including over the arrows and the wordmark.
+  // Track the cursor (or finger) anywhere on the hero, including over the logo.
   const move = e => {
     const r = hero.getBoundingClientRect();
     const x = e.clientX - r.left, y = e.clientY - r.top;
@@ -147,36 +126,10 @@
   hero.addEventListener("pointerdown", e => { cur.t = 0; move(e); }, { passive: true });
   hero.addEventListener("pointerleave", () => { cur.t = 0; });
 
-  // Stretch the capital letters upward only: their baseline stays put, their tops meet the top of the rower.
-  const word = document.querySelector(".word");
-  let base = null, stretch = 1;
-  const measure = document.createElement("canvas").getContext("2d");
-  function fitWord() {
-    if (!word) return;
-    if (!base) {
-      base = document.createElement("span");
-      base.className = "word-base";
-      base.setAttribute("aria-hidden", "true");
-      word.appendChild(base);
-    }
-    word.style.transform = "none";
-    const cs = getComputedStyle(word);
-    measure.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    const capTop = measure.measureText(word.textContent.toUpperCase()).actualBoundingBoxAscent;  // height of the capitals above the baseline
-    const wr = word.getBoundingClientRect();
-    const baseline = base.getBoundingClientRect().top;
-    const markTop = mark.getBoundingClientRect().top;
-    if (!capTop) return;
-    const k = stretch = Math.max(1, (baseline - markTop) / capTop);
-    word.style.transformOrigin = `0 ${baseline - wr.top}px`;
-    word.style.transform = `scaleY(${k.toFixed(4)})`;
-  }
-
   let rt;
-  const rebuild = () => { clearTimeout(rt); rt = setTimeout(() => { fitWord(); if (img.complete && img.naturalWidth) build(); }, 150); };
+  const rebuild = () => { clearTimeout(rt); rt = setTimeout(() => { if (img.complete && img.naturalWidth) build(); }, 150); };
   window.addEventListener("resize", rebuild);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(rebuild);  // the wordmark's font changes the mark's spot
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(rebuild);  // late fonts can shift the layout
 
-  fitWord();
   img.decode().then(() => { build(); startLoop(); }).catch(() => {});
 })();

@@ -77,7 +77,9 @@ a{color:inherit}
   display:flex;align-items:center;gap:.3em;
   font-size:1em;
 }
-.mark{display:block;flex:none;height:1.9em;width:calc(1.9em * 1.083)}
+/* the rower alone, large and centred: as tall as the screen allows, never wider than the phone */
+.mark{--m:min(62svh,72vw);display:block;flex:none;height:var(--m);width:calc(var(--m) * 1.083)}
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 /* capitals, stretched upward from the baseline by hero.js so their tops line up with the top of the rower */
 .word{font-size:1em;line-height:1;letter-spacing:-.005em;white-space:nowrap;color:var(--ink);text-transform:uppercase}
 .word-base{display:inline-block;width:0;height:0;vertical-align:baseline}
