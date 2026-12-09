@@ -24,7 +24,7 @@
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
-    cell = Math.max(16, Math.min(28, Math.round(Math.min(W, H) / 26)));
+    cell = Math.max(10, Math.min(15, Math.round(Math.min(W, H) / 48)));   // small cells: tight gaps between lines
 
     const cols = Math.ceil(W / cell) + 1, rows = Math.ceil(H / cell) + 1;
     const occ = new Int32Array(cols * rows);   // 0 = free, n = taken by path n
@@ -42,7 +42,7 @@
     };
 
     paths = [];
-    const tries = cols * rows * 8;
+    const tries = cols * rows * 14;   // many attempts, so the maze packs the whole hero
     for (let t = 0; t < tries; t++) {
       const id = paths.length + 1;
       let x = rint(0, cols - 1), y = rint(0, rows - 1);
@@ -50,12 +50,12 @@
       const cells = [[x, y]];
       occ[y * cols + x] = id;
       let horiz = Math.random() < 0.7;              // mostly horizontal runs
-      const turns = rint(1, 4);
+      const turns = rint(1, 5);
       const corners = [[x, y]];
       for (let s = 0; s < turns; s++) {
         const dx = horiz ? (Math.random() < 0.5 ? -1 : 1) : 0;
         const dy = horiz ? 0 : (Math.random() < 0.5 ? -1 : 1);
-        const len = horiz ? rint(2, 7) : rint(1, 3);
+        const len = horiz ? rint(3, 12) : rint(2, 5);
         let n = 0;
         while (n < len && ok(x + dx, y + dy, id)) {
           // don't double back into our own line
@@ -68,7 +68,7 @@
         corners.push([x, y]);
         horiz = !horiz;
       }
-      if (cells.length < 3) {                         // too short: give the cells back
+      if (cells.length < 4) {                         // too short: give the cells back
         for (const [cx, cy] of cells) occ[cy * cols + cx] = 0;
         continue;
       }
@@ -85,7 +85,7 @@
     const b = base.getContext("2d");
     b.setTransform(dpr, 0, 0, dpr, 0, 0);
     b.strokeStyle = LINE;
-    b.lineWidth = 2;
+    b.lineWidth = 1.6;
     b.lineCap = "round";
     b.lineJoin = "round";
     b.globalAlpha = LINE_ALPHA;
@@ -97,7 +97,7 @@
     }
 
     // Several charges at once, each on its own line, starting at different moments.
-    const count = Math.max(8, Math.min(24, Math.round(paths.length / 8)));
+    const count = Math.max(10, Math.min(40, Math.round(paths.length / 10)));
     charges = [];
     for (let i = 0; i < count; i++) charges.push(spawn(rnd(0, 1.2)));
     draw(performance.now());
