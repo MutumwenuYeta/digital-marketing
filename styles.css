@@ -21,12 +21,18 @@ a{color:inherit}
 .prices::before,.hero::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 160px rgba(22,8,5,.42)}
 
 /* ---------- hero ---------- */
-/* the white top bar and the hero share the first screen */
-:root{--band:136px;--bar:56px;--yellow:#ffd60a}
+/* The hero fills the first screen. The top bar floats over it as a pane of frosted glass. */
+:root{--band:136px;--bar:56px;--yellow:#ffd60a;--glass-edge:rgba(255,255,255,.55)}
 .topbar{
-  height:var(--bar);background:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;
-  padding:0 var(--pad);
+  position:absolute;z-index:10;top:12px;left:clamp(12px,3vw,24px);right:clamp(12px,3vw,24px);
+  height:var(--bar);display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:0 10px;border-radius:18px;
+  background:rgba(255,255,255,.62);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  border:1px solid var(--glass-edge);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 24px rgba(22,8,5,.16);
 }
+.topbar-link:not(.topbar-cta){padding:0 12px}
 /* plain sentence-case labels in ink: the italic capitals belong to the wordmark alone */
 .topbar-link{
   display:inline-flex;align-items:center;gap:8px;height:36px;
@@ -42,17 +48,42 @@ a{color:inherit}
 .topbar-cta:hover{background:var(--ink-hover);text-decoration:none}
 .topbar-cta:active{transform:scale(.98)}
 .hero{
-  position:relative;height:calc(100vh - var(--bar));height:calc(100svh - var(--bar));min-height:440px;overflow:hidden;
+  position:relative;height:100vh;height:100svh;min-height:440px;overflow:hidden;
   background:var(--red);touch-action:pan-y;display:grid;place-items:center;
 }
+/* layers, back to front: the maze, the glass lens, the particle logo, the soft dark edge */
 #particles,#circuit{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hero::after{z-index:1}
+#circuit{z-index:0}
+#particles{z-index:2}
+.hero::after{z-index:3}
+
+/* A lens of glass over the logo: it softens the maze behind the rower and the wordmark, so they read. */
+.lens{
+  position:relative;z-index:1;pointer-events:none;
+  font-size:clamp(18px,calc((100vw - 160px) / 12.1),76px);   /* the logo is about 12em wide; leave room for the lens to float */
+  padding:clamp(12px,1.6vw,20px) clamp(16px,2.4vw,32px);
+  border-radius:clamp(20px,2.4vw,28px);
+  background:rgba(255,255,255,.14);
+  -webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);
+  border:1px solid rgba(255,255,255,.4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(255,255,255,.14),0 16px 48px rgba(22,8,5,.24);
+}
+@media (max-width:760px){ .lens{font-size:calc((100vw - 72px) / 12.1)} }   /* phones: the logo takes the width, the lens keeps a 20px margin */
+/* no glass support, or the viewer asked for less transparency: solid surfaces instead */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .topbar{background:rgba(255,255,255,.94)}
+  .lens{background:rgba(255,96,56,.9)}
+}
+@media (prefers-reduced-transparency:reduce){
+  .topbar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .lens{background:#ff5a30;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
 
 /* rower + wordmark, sized like the reference logo */
 .lockup{
-  position:relative;z-index:2;pointer-events:none;
+  position:relative;pointer-events:none;
   display:flex;align-items:center;gap:.3em;
-  font-size:clamp(20px,calc((100vw - 48px) / 11.4),80px);
+  font-size:1em;
 }
 .mark{display:block;flex:none;height:1.9em;width:calc(1.9em * 1.083)}
 /* capitals, stretched upward from the baseline by hero.js so their tops line up with the top of the rower */
