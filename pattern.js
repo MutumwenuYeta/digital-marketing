@@ -24,19 +24,20 @@
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
-    cell = Math.max(6, Math.min(8, Math.round(Math.min(W, H) / 90)));   // small cells: tight gaps between lines
+    cell = Math.max(5, Math.min(7, Math.round(Math.min(W, H) / 120)));   // small cells: tight gaps between lines
 
     const cols = Math.ceil(W / cell) + 1, rows = Math.ceil(H / cell) + 1;
     const occ = new Int32Array(cols * rows);   // 0 = free, n = taken by path n
 
-    // A cell is usable when it and its neighbours are free, or belong to the path being drawn.
-    const ok = (x, y, id) => {
-      if (x < 0 || y < 0 || x >= cols || y >= rows) return false;
-      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+    // A cell is usable when it is free and no line sits directly beside it (up, down, left, right).
+    // Lines may meet corner to corner, which lets the maze pack tight; (px, py) is the cell we came from.
+    const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    const ok = (x, y, id, px = -1, py = -1) => {
+      if (x < 0 || y < 0 || x >= cols || y >= rows || occ[y * cols + x] !== 0) return false;
+      for (const [i, j] of SIDES) {
         const xx = x + i, yy = y + j;
-        if (xx < 0 || yy < 0 || xx >= cols || yy >= rows) continue;
-        const v = occ[yy * cols + xx];
-        if (v !== 0 && v !== id) return false;
+        if (xx < 0 || yy < 0 || xx >= cols || yy >= rows || (xx === px && yy === py)) continue;
+        if (occ[yy * cols + xx] !== 0) return false;   // another line, or our own line folding back beside itself
       }
       return true;
     };
@@ -55,9 +56,7 @@
         const dy = horiz ? 0 : (Math.random() < 0.5 ? -1 : 1);
         const len = horiz ? rint(6, 28) : rint(3, 10);
         let n = 0;
-        while (n < len && ok(x + dx, y + dy, id)) {
-          // don't double back into our own line
-          if (occ[(y + dy) * cols + (x + dx)] === id) break;
+        while (n < len && ok(x + dx, y + dy, id, x, y)) {
           x += dx; y += dy; n++;
           occ[y * cols + x] = id;
           cells.push([x, y]);
@@ -66,7 +65,7 @@
         corners.push([x, y]);
         horiz = !horiz;
       }
-      if (cells.length < 3) {                         // too short: give the cells back
+      if (cells.length < 2) {                         // too short: give the cells back
         for (const [cx, cy] of cells) occ[cy * cols + cx] = 0;
         return;
       }
