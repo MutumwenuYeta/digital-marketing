@@ -49,22 +49,46 @@
     o.drawImage(img, 0, 0, off.width, off.height);
     const data = o.getImageData(0, 0, off.width, off.height).data;
 
-    // A dot on every grid point the drawing covers; fuller ink = bigger dot.
-    const gap = bw < 90 ? 1.5 : bw < 150 ? 2 : 2.5;
     const old = dots;
     dots = [];
-    for (let y = 0; y < off.height; y += gap) {
-      for (let x = 0; x < off.width; x += gap) {
-        const i = (Math.floor(y) * off.width + Math.floor(x)) * 4;
-        const ink = (255 - Math.min(data[i + 1], data[i + 2])) / 255;
-        if (ink < 0.2) continue;
-        const hx = bx + x, hy = by + y;
-        const prev = old[dots.length];
-        const start = still ? { x: hx, y: hy }
-          : prev ? { x: prev.x, y: prev.y }
-          : { x: Math.random() * W, y: Math.random() * H };   // first load: dots gather into the rower
-        dots.push({ hx, hy, x: start.x, y: start.y, vx: 0, vy: 0, s: gap * (0.55 + ink * 0.5) });
+    // A dot on every grid point the ink covers; fuller ink = bigger dot.
+    const sample = (w, h, ox, oy, gap, inkAt) => {
+      for (let y = 0; y < h; y += gap) {
+        for (let x = 0; x < w; x += gap) {
+          const ink = inkAt((Math.floor(y) * w + Math.floor(x)) * 4);
+          if (ink < 0.2) continue;
+          const hx = ox + x, hy = oy + y;
+          const prev = old[dots.length];
+          const start = still ? { x: hx, y: hy }
+            : prev ? { x: prev.x, y: prev.y }
+            : { x: Math.random() * W, y: Math.random() * H };   // first load: dots gather into place
+          dots.push({ hx, hy, x: start.x, y: start.y, vx: 0, vy: 0, s: gap * (0.55 + ink * 0.5) });
+        }
       }
+    };
+    sample(off.width, off.height, bx, by, bw < 90 ? 1.5 : bw < 150 ? 2 : 2.5,
+      i => (255 - Math.min(data[i + 1], data[i + 2])) / 255);
+
+    // The wordmark, drawn exactly where the (now invisible) heading sits, stretch included.
+    if (word && base) {
+      const cs = getComputedStyle(word);
+      const size = parseFloat(cs.fontSize);
+      const wr = word.getBoundingClientRect();
+      const left = Math.floor(wr.left - hr.left) - 4, top = Math.floor(wr.top - hr.top) - 4;
+      const tw = Math.ceil(wr.width) + 8, th = Math.ceil(wr.height) + 8;
+      const baseline = base.getBoundingClientRect().top - hr.top;
+      const t = document.createElement("canvas");
+      t.width = Math.max(1, tw); t.height = Math.max(1, th);
+      const g = t.getContext("2d", { willReadFrequently: true });
+      g.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      if ("letterSpacing" in g) g.letterSpacing = cs.letterSpacing;
+      g.fillStyle = "#000";
+      g.translate(wr.left - hr.left - left, baseline - top);
+      g.scale(1, stretch);
+      g.fillText(word.textContent.toUpperCase(), 0, 0);
+      const td = g.getImageData(0, 0, t.width, t.height).data;
+      sample(t.width, t.height, left, top, Math.min(3, Math.max(1.5, size / 30)), i => td[i + 3] / 255);
+      word.classList.add("word--dots");
     }
     if (still) draw();
   }
@@ -125,7 +149,7 @@
 
   // Stretch the capital letters upward only: their baseline stays put, their tops meet the top of the rower.
   const word = document.querySelector(".word");
-  let base = null;
+  let base = null, stretch = 1;
   const measure = document.createElement("canvas").getContext("2d");
   function fitWord() {
     if (!word) return;
@@ -143,7 +167,7 @@
     const baseline = base.getBoundingClientRect().top;
     const markTop = mark.getBoundingClientRect().top;
     if (!capTop) return;
-    const k = Math.max(1, (baseline - markTop) / capTop);
+    const k = stretch = Math.max(1, (baseline - markTop) / capTop);
     word.style.transformOrigin = `0 ${baseline - wr.top}px`;
     word.style.transform = `scaleY(${k.toFixed(4)})`;
   }

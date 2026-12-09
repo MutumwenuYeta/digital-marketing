@@ -186,3 +186,4 @@ input[type=range]:focus-visible{outline:2px solid var(--fg);outline-offset:4px;b
   .jump-label,.work-title{font-size:13px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+.word--dots{color:transparent}
